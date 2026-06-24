@@ -1,0 +1,502 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #222;
+    padding: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+header h2 {
+    font-size: 18px;
+    font-weight: 400;
+    color: #666;
+}
+
+header button {
+    width: 40px;
+    height: 40px;
+    border: 2px dashed #ccc;
+    background: transparent;
+    border-radius: 50%;
+    font-size: 24px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+header button:hover {
+    border-color: #4CAF50;
+    color: #4CAF50;
+}
+
+#overallProgress {
+    background: white;
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+#overallProgress span {
+    font-size: 16px;
+    color: #333;
+}
+
+#overallProgress strong {
+    font-size: 20px;
+    color: #4CAF50;
+}
+
+#overallProgress .progress-track {
+    height: 12px;
+    background: #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+#overallProgress .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4CAF50, #8BC34A);
+    border-radius: 6px;
+    transition: width 0.5s;
+}
+
+#progressSection {
+    margin-top: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+#progressSection h3 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.progress-item {
+    margin-bottom: 12px;
+}
+
+.progress-bar {
+    height: 20px;
+    background: #e8e8e8;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #8BC34A);
+    border-radius: 10px;
+    width: 0%;
+}
+
+.habit-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    padding: 14px 18px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin-top: 12px;
+}
+
+.habit-card:active {
+    background: #4caf4f79;
+}
+
+.habit-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.habit-icon {
+    font-size: 28px;
+}
+
+.habit-name {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.habit-status {
+    font-size: 18px;
+    margin-left: auto;
+}
+
+.habit-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.habit-actions button {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.complete-btn {
+    background: #e8f5e9;
+    color: #4CAF50;
+}
+
+.delete-btn {
+    background: #fce4ec;
+    color: #e53935;
+}
+
+.empty-message {
+    color: #999;
+    text-align: center;
+    padding: 30px;
+}
+
+#addForm {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    margin: 15px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+#addForm.hidden {
+    display: none;
+}
+
+#addForm input {
+    flex: 1;
+    min-width: 150px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+    transition: 0.2s;
+}
+
+#addForm input:focus {
+    border-color: #4CAF50;
+}
+
+#addForm button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#saveBtn {
+    background: #4CAF50;
+    color: white;
+}
+
+#saveBtn:hover {
+    background: #388E3C;
+}
+
+#cancelBtn {
+    background: #f5f5f5;
+    color: #666;
+}
+
+#cancelBtn:hover {
+    background: #e0e0e0;
+}
+
+#iconPicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.icon-btn {
+    font-size: 20px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.icon-btn:hover {
+    background: #f0f0f0;
+}
+
+.icon-btn.active {
+    border-color: #4CAF50;
+    background: #e8f5e9;
+}
+
+#calendarSection {
+    margin-top: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+#calendarHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+#calendarHeader button {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 5px 15px;
+}
+
+#calendarHeader button:hover {
+    background: #f0f0f0;
+    border-radius: 8px;
+}
+
+#monthYear {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#calendarGrid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.day-name {
+    text-align: center;
+    font-weight: bold;
+    font-size: 14px;
+    color: #666;
+    padding: 8px 0;
+}
+
+.calendar-day {
+    text-align: center;
+    padding: 12px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #f5f5f5;
+    transition: 0.2s;
+    font-size: 14px;
+}
+
+.habit-card.selected {
+    border: 2px solid #4CAF50;
+    background: #e8f5e9;
+}
+
+.calendar-day:hover {
+    background: #e0e0e0;
+}
+
+.calendar-day.done {
+    background: #4CAF50;
+    color: white;
+}
+
+.calendar-day.done:hover {
+    background: #388E3C;
+}
+
+.calendar-day.today {
+    border: 2px solid #2196F3;
+}
+
+.calendar-day.other-month {
+    color: #ccc;
+}
+
+#exportBtn,
+#importBtn {
+    margin-top: 12px;
+    text-align: center;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/*ТЁМНАЯ ТЕМА */
+body.dark-theme {
+    background: #1a1a2e;
+    color: #e0e0e0;
+}
+
+body.dark-theme .habit-card,
+body.dark-theme #addForm,
+body.dark-theme #progressSection,
+body.dark-theme #calendarSection,
+body.dark-theme #overallProgress,
+body.dark-theme section:first-of-type {
+    background: #2d2d44;
+    color: #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-theme .habit-name {
+    color: #e0e0e0;
+}
+
+body.dark-theme .day-name {
+    color: #aaa;
+}
+
+body.dark-theme .calendar-day {
+    background: #3d3d5c;
+    color: #e0e0e0;
+}
+
+body.dark-theme .calendar-day:hover {
+    background: #4d4d6c;
+}
+
+body.dark-theme .calendar-day.done {
+    background: #2e7d32;
+    color: white;
+}
+
+body.dark-theme .calendar-day.today {
+    border-color: #64b5f6;
+}
+
+body.dark-theme .empty-message {
+    color: #aaa;
+}
+
+body.dark-theme header button {
+    border-color: #555;
+    color: #e0e0e0;
+}
+
+body.dark-theme header button:hover {
+    border-color: #4CAF50;
+    color: #4CAF50;
+}
+
+body.dark-theme #addForm input {
+    background: #3d3d5c;
+    color: #e0e0e0;
+    border-color: #555;
+}
+
+body.dark-theme #addForm input:focus {
+    border-color: #4CAF50;
+}
+
+body.dark-theme .icon-btn {
+    background: #3d3d5c;
+    border-color: #555;
+    color: #e0e0e0;
+}
+
+body.dark-theme .icon-btn:hover {
+    background: #4d4d6c;
+}
+
+body.dark-theme .icon-btn.active {
+    border-color: #4CAF50;
+    background: #1e3a2a;
+}
+
+body.dark-theme #cancelBtn {
+    background: #3d3d5c;
+    color: #aaa;
+}
+
+body.dark-theme #cancelBtn:hover {
+    background: #4d4d6c;
+}
+
+body.dark-theme #dataSection button {
+    background: #2d2d44;
+    color: #e0e0e0;
+}
+
+body.dark-theme #dataSection button:hover {
+    background: #3d3d5c;
+}
+
+body.dark-theme #progressSection span {
+    color: #e0e0e0;
+}
+
+body.dark-theme .complete-btn {
+    background: #1e3a2a;
+    color: #4CAF50;
+}
+
+body.dark-theme .delete-btn {
+    background: #3a1e1e;
+    color: #e53935;
+}
+
+body.dark-theme .habit-card.selected {
+    border-color: #4CAF50;
+    background: #1e3a2a;
+}
+
+/* ГРАФИk*/
+#chartSection {
+    margin-top: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+body.dark-theme #chartSection {
+    background: #2d2d44;
+}
+
+#habitChart {
+    max-height: 250px;
+    max-width: 100%;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+
+    header h1 {
+        font-size: 20px;
+    }
+
+    section:last-of-type>div {
+        padding: 12px 14px;
+    }
+}

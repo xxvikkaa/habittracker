@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>habit tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Отслеживание привычек</h1>
+        <h2>Мои привычки</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <button id="themeBtn">🌙</button>
+            <button id="addBtn">+</button>
+        </div>
+    </header>
+
+    <div id="addForm" class="hidden">
+        <input type="text" id="habitName" placeholder="Название привычки..." maxlength="30">
+
+        <div id="iconsContainer"></div>
+
+        <button id="saveBtn">Сохранить</button>
+        <button id="cancelBtn">Отмена</button>
+    </div>
+
+    <main>
+        <section id="progressSection">
+            <h3>Прогресс за месяц</h3>
+            <div id="overallProgress">
+                <span>Общий прогресс: <strong id="overallPercent">0%</strong></span>
+                <div class="progress-track">
+                    <div id="overallFill" class="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div id="progressBars"></div>
+        </section>
+
+        <section id="habitsList">
+            <!-- привычки -->
+        </section>
+
+        <section id="calendarSection">
+            <h3>Календарь</h3>
+            <div id="calendarHeader">
+                <button id="prevMonth">◀</button>
+                <span id="monthYear"></span>
+                <button id="nextMonth">▶</button>
+            </div>
+            <div id="calendarGrid"></div>
+        </section>
+
+        <section id="chartSection">
+            <h3>📈 Динамика за 30 дней</h3>
+            <canvas id="habitChart"></canvas>
+            <p style="font-size:12px;color:#999;text-align:center;margin-top:5px;">Выполнение привычек по дням</p>
+        </section>
+
+        <section id="dataSection">
+            <button id="exportBtn">📥 Скачать данные</button>
+            <button id="importBtn">📤 Загрузить данные</button>
+            <input type="file" id="importInput" accept=".json" style="display:none;">
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="js/app.js"></script>
+
+</body>
+
+</html>
