@@ -65,6 +65,29 @@ header button:hover {
     color: #4CAF50;
 }
 
+.span-progress {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.progress {
+    margin: 10px 0;
+}
+
+.bar {
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.bar-line {
+    height: 100%;
+    background: #4CAF50;
+    border-radius: 5px;
+}
+
 #overallProgress .progress-track {
     height: 12px;
     background: #e0e0e0;
@@ -96,20 +119,6 @@ header button:hover {
 
 .progress-item {
     margin-bottom: 12px;
-}
-
-.progress-bar {
-    height: 20px;
-    background: #e8e8e8;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #4CAF50, #8BC34A);
-    border-radius: 10px;
-    width: 0%;
 }
 
 .habit-card {
@@ -144,8 +153,8 @@ header button:hover {
 }
 
 .habit-status {
-    font-size: 18px;
-    margin-left: auto;
+    font-size: 16px;
+    color: #666;
 }
 
 .habit-actions {
@@ -167,9 +176,21 @@ header button:hover {
     color: #4CAF50;
 }
 
+.no-habits {
+    grid-column: 1/-1;
+    text-align: center;
+    color: #999;
+    padding: 20px;
+}
+
 .delete-btn {
     background: #fce4ec;
     color: #e53935;
+}
+
+.change-btn {
+    background: rgba(205, 204, 204, 0.457);
+    color: #e8e9b0;
 }
 
 .empty-message {
@@ -201,6 +222,7 @@ header button:hover {
     font-size: 16px;
     outline: none;
     transition: 0.2s;
+    border: 2px solid #ddd;
 }
 
 #addForm input:focus {
@@ -214,6 +236,12 @@ header button:hover {
     font-size: 16px;
     cursor: pointer;
     transition: 0.2s;
+}
+
+.header-btns {
+    display: flex;
+    gap: 8px;
+    align-items: center;
 }
 
 #saveBtn {
@@ -350,6 +378,99 @@ header button:hover {
     font-size: 14px;
 }
 
+.time {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.time button {
+    padding: 4px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.time button:hover {
+    background: #f0f0f0;
+}
+
+.time button.active {
+    background: #4CAF50;
+    color: white;
+    border-color: #4CAF50;
+}
+
+body.dark-theme .time button {
+    background: #2d2d44;
+    border-color: #555;
+    color: #e0e0e0;
+}
+
+body.dark-theme .time button:hover {
+    background: #3d3d5c;
+}
+
+body.dark-theme .time button.active {
+    background: #4CAF50;
+    border-color: #4CAF50;
+    color: white;
+}
+
+.period {
+    margin-top: 10px;
+    ;
+    display: flex;
+    gap: 5px;
+    background: #f5f5f5;
+    padding: 4px;
+    border-radius: 10px;
+}
+
+.period button {
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+    color: #666;
+    font-weight: 500;
+}
+
+.period button:hover {
+    background: rgba(0, 0, 0, 0.349);
+}
+
+.period button.active {
+    background: white;
+    color: #222;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+body.dark-theme .period {
+    background: #2d2d44;
+}
+
+body.dark-theme .period button {
+    color: #aaa;
+}
+
+body.dark-theme .period button:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-theme .period button.active {
+    background: #3d3d5c;
+    color: white;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
 /*ТЁМНАЯ ТЕМА */
 body.dark-theme {
     background: #1a1a2e;
@@ -482,9 +603,25 @@ body.dark-theme #chartSection {
     background: #2d2d44;
 }
 
+.chart-text {
+    font-size: 12px;
+    color: #999;
+    text-align: center;
+    margin-top: 5px;
+}
+
 #habitChart {
     max-height: 250px;
     max-width: 100%;
+}
+
+#dataSection button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #e0e0e0;
+    color: rgb(21, 19, 19);
+    cursor: pointer;
 }
 
 @media (max-width: 480px) {

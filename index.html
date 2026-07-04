@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>habit tracker</title>
+    <title>Habit Tracker — Ежедневные привычки</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -12,7 +12,7 @@
     <header>
         <h1>Отслеживание привычек</h1>
         <h2>Мои привычки</h2>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div class="header-btns">
             <button id="themeBtn">🌙</button>
             <button id="addBtn">+</button>
         </div>
@@ -40,15 +40,20 @@
         </section>
 
         <section id="habitsList">
-            <!-- привычки -->
+
         </section>
 
         <section id="calendarSection">
             <h3>Календарь</h3>
             <div id="calendarHeader">
-                <button id="prevMonth">◀</button>
+                <div class="period">
+                    <button id="mounth">Месяцы</button>
+                    <button id="weeks">Недели</button>
+                    <button id="days">Дни</button>
+                </div>
+                <button id="prevMonth" aria-label="Предыдущий месяц">◀</button>
                 <span id="monthYear"></span>
-                <button id="nextMonth">▶</button>
+                <button id="nextMonth" aria-label="Следующий месяц">▶</button>
             </div>
             <div id="calendarGrid"></div>
         </section>
@@ -56,7 +61,7 @@
         <section id="chartSection">
             <h3>📈 Динамика за 30 дней</h3>
             <canvas id="habitChart"></canvas>
-            <p style="font-size:12px;color:#999;text-align:center;margin-top:5px;">Выполнение привычек по дням</p>
+            <p class="chart-text">Выполнение привычек по дням</p>
         </section>
 
         <section id="dataSection">
@@ -65,9 +70,8 @@
             <input type="file" id="importInput" accept=".json" style="display:none;">
         </section>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script type="module" src="js/app.js"></script>
-
 </body>
 
 </html>

@@ -2,16 +2,16 @@ import {
     getHabits, addHabit, deleteHabit, toggleHabit,
     loadHabits, saveHabits, exportData, importData
 } from './storage.js';
-import { setupCalendarNavigation } from './dom.js';
-import { elements, renderAll } from './dom.js';
+import { elements, renderAll, localDate, setupCalendarNavigation } from './dom.js';
 
 const ICONS = [
-    '📚', '💪', '🧠', '🎨', '🏃', '🍎',
+    '📌', '💪', '🧠', '🎨', '🏃', '🍎',
     '🧘', '📖', '💻', '🎵', '✍️', '🌱',
     '🌟', '🎯', '💡', '🌈', '🔥', '❤️'
 ];
 
-let selectedIcon = '📌';
+let selectedIcon = null;
+let editingId = null;
 
 function renderIconPicker() {
     const container = document.getElementById('iconsContainer');
@@ -45,6 +45,10 @@ elements.addBtn.addEventListener('click', () => {
 elements.cancelBtn.addEventListener('click', () => {
     elements.addForm.classList.add('hidden');
     elements.habitNameInput.value = '';
+    editingId = null;
+    elements.saveBtn.textContent = 'Сохранить';
+    selectedIcon = '📌';
+    document.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('active'));
 });
 
 elements.saveBtn.addEventListener('click', () => {
@@ -54,17 +58,52 @@ elements.saveBtn.addEventListener('click', () => {
         alert('Введите название для привычки');
         return;
     }
+    if (!selectedIcon) {
+        alert('Выберите иконку для привычки');
+        return;
+    }
 
-    const newHabit = {
-        id: Date.now(),
-        name: name,
-        icon: selectedIcon,
-        completed: {}
-    };
+    const habits = getHabits();
 
-    addHabit(newHabit);
+    let exist = false;
+    for (let i = 0; i < habits.length; i++) {
+        if (habits[i].name.toLowerCase() === name.toLowerCase()) {
+            if (editingId && habits[i].id === editingId) {
+                continue;
+            }
+            exist = true;
+            break;
+        }
+    }
+
+    if (exist) {
+        alert(`Привычка "${name}" уже существует`);
+        return;
+    }
+
+    if (editingId) {
+        const habit = habits.find(h => h.id === editingId);
+        if (habit) {
+            habit.name = name;
+            habit.icon = selectedIcon;
+            saveHabits();
+            editingId = null;
+            elements.saveBtn.textContent = 'Сохранить';
+        }
+    } else {
+        const newHabit = {
+            id: Date.now() + Math.random(),
+            name: name,
+            icon: selectedIcon,
+            completed: {}
+        };
+        addHabit(newHabit);
+    }
+
     elements.habitNameInput.value = '';
     elements.addForm.classList.add('hidden');
+    selectedIcon = '📌';
+    document.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('active'));
     renderAll();
 });
 
@@ -73,14 +112,36 @@ elements.habitsList.addEventListener('click', (e) => {
 
     if (target.classList.contains('delete-btn')) {
         const id = Number(target.dataset.id);
-        deleteHabit(id);
-        renderAll();
+
+        if (confirm('Удалить привычку?')) {
+            deleteHabit(id);
+            renderAll();
+        }
+        return;
+    }
+
+    if (target.classList.contains('change-btn')) {
+        const id = Number(target.dataset.id);
+        const habits = getHabits();
+        const habit = habits.find(h => h.id === id);
+
+        if (habit) {
+            editingId = habit.id;
+            elements.addForm.classList.remove('hidden');
+            elements.habitNameInput.value = habit.name;
+            selectedIcon = habit.icon;
+            elements.saveBtn.textContent = 'Сохранить изменения';
+
+            document.querySelectorAll('.icon-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.icon === selectedIcon);
+            });
+        }
         return;
     }
 
     if (target.classList.contains('complete-btn')) {
         const id = Number(target.dataset.id);
-        const today = new Date().toISOString().split('T')[0];
+        const today = localDate();
         toggleHabit(id, today);
         renderAll();
         return;
@@ -124,6 +185,7 @@ function loadTheme() {
         document.getElementById('themeBtn').textContent = '🌙';
     }
 }
+
 
 document.getElementById('themeBtn').addEventListener('click', toggleTheme);
 

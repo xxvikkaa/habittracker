@@ -1,3 +1,5 @@
+import { renderAll } from "./dom.js";
+
 let habits = [];
 
 export function getHabits() {
@@ -13,10 +15,15 @@ export function saveHabits() {
 }
 
 export function loadHabits() {
-    const saved = localStorage.getItem('habits');
-    if (saved) {
-        habits = JSON.parse(saved);
+    try {
+        const saved = localStorage.getItem('habits');
+        if (saved) {
+            habits = JSON.parse(saved);
+        }
+    } catch (e) {
+        habits = [];
     }
+
 }
 
 export function addHabit(habit) {
@@ -32,7 +39,11 @@ export function deleteHabit(id) {
 export function toggleHabit(id, date) {
     const habit = habits.find(h => h.id === id);
     if (habit) {
-        habit.completed[date] = !habit.completed[date];
+        if (habit.completed[date]) {
+            delete habit.completed[date];
+        } else {
+            habit.completed[date] = true;
+        }
         saveHabits();
     }
 }
@@ -56,22 +67,41 @@ export function exportData() {
     URL.revokeObjectURL(url);
 }
 
+function isValidHabit(habit) {
+    return (
+        habit &&
+        typeof habit.id === 'number' &&
+        typeof habit.name === 'string' &&
+        typeof habit.icon === 'string' &&
+        habit.name.trim().length > 0 &&
+        typeof habit.completed === 'object' &&
+        !Array.isArray(habit.completed)
+    );
+}
+
+function isValidHabitsArray(data) {
+    if (!data || typeof data !== 'object') return false;
+    if (!data.habits) return false;
+    if (!Array.isArray(data.habits)) return false;
+    return data.habits.every(isValidHabit);
+}
+
 export function importData(file) {
     const reader = new FileReader();
 
     reader.onload = (event) => {
         try {
             const data = JSON.parse(event.target.result);
-
-            if (data.habits && Array.isArray(data.habits)) {
-                setHabits(data.habits);
-                saveHabits();
-
-                alert('✅ Данные успешно загружены!');
-                window.location.reload();
-            } else {
-                alert('❌ Неверный формат файла');
+            if (!isValidHabitsArray(data)) {
+                alert('❌ Неверный формат файла. Проверьте, что это правильный JSON-файл привычек.');
+                return;
             }
+
+            setHabits(data.habits);
+            saveHabits();
+
+            alert('✅ Данные успешно загружены!');
+            renderAll();
         } catch (err) {
             alert('❌ Ошибка при чтении файла');
         }
