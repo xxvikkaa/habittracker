@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker — Ежедневные привычки</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Отслеживание привычек</h1>
+        <h2>Мои привычки</h2>
+        <div class="header-btns">
+            <button id="themeBtn" aria-label="Переключить тему">🌙</button>
+            <button id="addBtn" aria-label="Добавить привычку">+</button>
+        </div>
+    </header>
+
+    <div id="addForm" class="hidden">
+        <label for="habitName">Название привычки</label>
+        <input type="text" id="habitName" placeholder="Введите название привычки..." maxlength="30">
+
+        <div id="iconsContainer"></div>
+
+        <button id="saveBtn">Сохранить</button>
+        <button id="cancelBtn">Отмена</button>
+    </div>
+
+    <main>
+        <section id="progressSection">
+            <h3>Прогресс за месяц</h3>
+            <div id="overallProgress">
+                <span>Общий прогресс: <strong id="overallPercent">0%</strong></span>
+                <div class="progress-track">
+                    <div id="overallFill" class="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div id="progressBars"></div>
+        </section>
+
+        <section id="habitsList">
+
+        </section>
+
+        <section id="calendarSection">
+            <h3>Календарь</h3>
+            <div id="calendarHeader">
+                <div class="period">
+                    <button id="mounth" aria-Label ="Показать по месяцам" >Месяцы</button>
+                    <button id="weeks" aria-Label = "Показать по неделям">Недели</button>
+                    <button id="days" aria-Label = "Показать по дням">Дни</button>
+                </div>
+                <button id="prevMonth" aria-label="Предыдущий месяц">◀</button>
+                <span id="monthYear"></span>
+                <button id="nextMonth" aria-label="Следующий месяц">▶</button>
+            </div>
+            <div id="calendarGrid"></div>
+        </section>
+
+        <section id="chartSection">
+            <h3>📈 Динамика за 30 дней</h3>
+            <canvas id="habitChart"></canvas>
+            <p class="chart-text">Выполнение привычек по дням</p>
+        </section>
+
+        <section id="dataSection">
+            <button id="exportBtn">📥 Скачать данные</button>
+            <button id="importBtn">📤 Загрузить данные</button>
+            <input type="file" id="importInput" accept=".json" style="display:none;">
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
