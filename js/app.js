@@ -68,7 +68,7 @@ elements.saveBtn.addEventListener('click', () => {
     let exist = false;
     for (let i = 0; i < habits.length; i++) {
         if (habits[i].name.toLowerCase() === name.toLowerCase()) {
-            if (editingId && habits[i].id === editingId) {
+            if (editingId !== null && habits[i].id === editingId) {
                 continue;
             }
             exist = true;
@@ -81,7 +81,7 @@ elements.saveBtn.addEventListener('click', () => {
         return;
     }
 
-    if (editingId) {
+    if (editingId !== null) {
         const habit = habits.find(h => h.id === editingId);
         if (habit) {
             habit.name = name;
@@ -92,7 +92,7 @@ elements.saveBtn.addEventListener('click', () => {
         }
     } else {
         const newHabit = {
-            id: Date.now() + Math.random(),
+            id: Math.round(Date.now() + Math.random()),
             name: name,
             icon: selectedIcon,
             completed: {}
@@ -163,6 +163,7 @@ importInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (file) {
         importData(file);
+        renderAll();
         importInput.value = '';
     }
 });

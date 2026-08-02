@@ -1,5 +1,3 @@
-import { renderAll } from "./dom.js";
-
 let habits = [];
 
 export function getHabits() {
@@ -11,15 +9,24 @@ export function setHabits(newHabits) {
 }
 
 export function saveHabits() {
-    localStorage.setItem('habits', JSON.stringify(habits));
+    localStorage.setItem('habits', JSON.stringify({ habits: habits }));
 }
 
 export function loadHabits() {
     try {
         const saved = localStorage.getItem('habits');
-        if (saved) {
-            habits = JSON.parse(saved);
+        if (!saved) {
+            habits = [];
+            return;
         }
+        const data = JSON.parse(saved);
+        if (isValidHabitsArray(data)) {
+            habits = data.habits;
+        } else {
+            habits = [];
+            localStorage.removeItem('habits');
+        }
+
     } catch (e) {
         habits = [];
     }
@@ -50,7 +57,8 @@ export function toggleHabit(id, date) {
 
 export function exportData() {
     const data = {
-        habits: getHabits()
+        habits: getHabits(),
+        times: getAllSelectedTimes()
     };
 
     const json = JSON.stringify(data, null, 2);
@@ -67,22 +75,74 @@ export function exportData() {
     URL.revokeObjectURL(url);
 }
 
+function getAllSelectedTimes() {
+    const times = {};
+
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('selectedTime_')) {
+            times[key] = localStorage.getItem(key);
+        }
+    }
+
+    return times;
+}
+
+function setAllSelectedTimes(times) {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('selectedTime_')) {
+            keysToRemove.push(key);
+        }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+
+    for (const key in times) {
+        localStorage.setItem(key, times[key]);
+    }
+}
+
 function isValidHabit(habit) {
-    return (
-        habit &&
-        typeof habit.id === 'number' &&
-        typeof habit.name === 'string' &&
-        typeof habit.icon === 'string' &&
-        habit.name.trim().length > 0 &&
-        typeof habit.completed === 'object' &&
-        !Array.isArray(habit.completed)
-    );
+    if (!habit) return false;
+    if (typeof habit.id !== 'number') return false;
+    if (typeof habit.name !== 'string') return false;
+    if (typeof habit.icon !== 'string') return false;
+    if (habit.name.trim() === '') return false;
+
+    if (typeof habit.completed !== 'object') return false;
+    if (Array.isArray(habit.completed)) return false;
+    if (habit.completed === null) return false;
+
+    for (const date in habit.completed) {
+        if (habit.completed[date] !== true) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+function isIdUnique(habits) {
+    for (let i = 0; i < habits.length; i++) {
+        for (let j = i + 1; j < habits.length; j++) {
+            if (habits[i].id === habits[j].id) {
+                return false;
+            }
+        }
+    }
+    return true;
+
 }
 
 function isValidHabitsArray(data) {
     if (!data || typeof data !== 'object') return false;
     if (!data.habits) return false;
     if (!Array.isArray(data.habits)) return false;
+    if (!isIdUnique(data.habits)) return false;
+
+    if (data.times && typeof data.times !== 'object') return false;
     return data.habits.every(isValidHabit);
 }
 
@@ -93,17 +153,27 @@ export function importData(file) {
         try {
             const data = JSON.parse(event.target.result);
             if (!isValidHabitsArray(data)) {
-                alert('❌ Неверный формат файла. Проверьте, что это правильный JSON-файл привычек.');
                 return;
             }
 
-            setHabits(data.habits);
-            saveHabits();
+            const saved = {
+                habits: data.habits
+            };
+            const savedJson = JSON.stringify(saved);
 
-            alert('✅ Данные успешно загружены!');
-            renderAll();
+            localStorage.setItem('habits', savedJson);
+
+            const storage = localStorage.getItem('habits');
+            if (savedJson !== storage) {
+                return;
+            }
+            setHabits(saved);
+
+            if (data.times && typeof data.times === 'object') {
+                setAllSelectedTimes(data.times);
+            }
+
         } catch (err) {
-            alert('❌ Ошибка при чтении файла');
         }
     };
 

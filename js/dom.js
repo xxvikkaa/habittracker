@@ -16,6 +16,31 @@ export const elements = {
     habitsList: document.getElementById('habitsList')
 };
 
+function createCalendarCell(text, dateStr, classes) {
+    const cell = document.createElement('div');
+
+    cell.className = classes;
+    cell.dataset.date = dateStr;
+    cell.textContent = text;
+
+    return cell;
+}
+
+export function makeKeyBoard(elem, label) {
+    elem.setAttribute('role', 'button');
+    elem.setAttribute('tabindex', '0');
+    if (label) {
+        elem.setAttribute('aria-label', label);
+    }
+
+    elem.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            elem.click();
+        }
+    })
+    return elem;
+}
 export function localDate() {
     const now = new Date();
     const year = now.getFullYear();
@@ -25,9 +50,18 @@ export function localDate() {
     return `${year}-${month}-${day}`;
 }
 
+export function formatLocalDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
 export function renderHabits() {
     const habits = getHabits();
-    const { habitsList } = elements;
+    const habitsList = elements.habitsList;
+
     habitsList.innerHTML = '';
 
     if (habits.length === 0) {
@@ -42,6 +76,7 @@ export function renderHabits() {
 
         const card = document.createElement('div');
         card.className = 'habit-card';
+        card.dataset.id = habit.id;
 
         const info = document.createElement('div');
         info.className = 'habit-info';
@@ -89,6 +124,7 @@ export function renderHabits() {
 
         card.appendChild(info);
         card.appendChild(habitA);
+        makeKeyBoard(card, `${habit.icon} ${habit.name}`);
 
 
 
@@ -100,7 +136,11 @@ export function renderHabits() {
 
             document.querySelectorAll('.habit-card').forEach(c => c.classList.remove('selected'));
             if (selectedHabitId === habit.id) {
-                card.classList.add('selected');
+                console.log('gjlcdtxtyf');
+                if (card) {
+                    card.classList.add('selected');
+                    console.log(selectedHabitId);
+                }
             }
         });
         habitsList.appendChild(card);
@@ -112,7 +152,7 @@ export function renderProgress() {
     const overallText = document.getElementById('overallPercent');
     const overallBar = document.getElementById('overallFill');
     if (!container) return;
-
+    container.innerHTML = '';
 
     const habits = getHabits();
 
@@ -156,17 +196,34 @@ export function renderProgress() {
 
         const percent = Math.round((done / maxDay) * 100);
 
-        html += `
-            <div class="progress">
-                <div class ="span-progress">
-                    <span>${habit.icon} ${habit.name}</span>
-                    <span>${percent}%</span>
-                </div>
-                <div class="bar">
-                    <div class="bar-line" style="width: ${percent}%;"></div>
-                </div>
-            </div>
-        `;
+        const progress = document.createElement('div');
+        progress.className = 'progress';
+
+        const spanProgress = document.createElement('div');
+        spanProgress.className = 'span-progress';
+
+        const s1 = document.createElement('span');
+        s1.textContent = `${habit.icon} ${habit.name}`;
+
+        const s2 = document.createElement('span');
+        s2.textContent = `${percent}%`;
+
+        spanProgress.appendChild(s1);
+        spanProgress.appendChild(s2);
+
+        const barDiv = document.createElement('div');
+        barDiv.className = 'bar';
+
+        const barLine = document.createElement('div');
+        barLine.className = 'bar-line';
+        barLine.style.width = `${percent}%`;
+
+        barDiv.appendChild(barLine);
+
+        progress.appendChild(spanProgress);
+        progress.appendChild(barDiv);
+        container.appendChild(progress);
+
     });
 
     let overallPercent = 0;
@@ -176,7 +233,6 @@ export function renderProgress() {
     }
     if (overallText) overallText.textContent = overallPercent + '%';
     if (overallBar) overallBar.style.width = overallPercent + '%';
-    container.innerHTML = html;
 
 }
 
@@ -185,17 +241,29 @@ export function selectHabit(habitId) {
     renderAll();
 }
 
+function getCurrentHabit(habits) {
+    let habit = habits[0];
+
+    if (selectedHabitId) {
+        const found = habits.find(h => h.id === selectedHabitId);
+
+        if (found) {
+            habit = found;
+        }
+    }
+
+    return habit;
+}
+
 export function renderWeekView(grid, monthYear, habits) {
     if (habits.length === 0) {
         grid.innerHTML = '<p class="no-habits">Добавьте привычку</p>';
         return;
     }
 
-    let habit = habits[0];
-    if (selectedHabitId) {
-        const found = habits.find(h => h.id === selectedHabitId);
-        if (found) habit = found;
-    }
+    grid.innerHTML = '';
+
+    const habit = getCurrentHabit(habits);
 
     const now = new Date();
     const numDay = now.getDay();
@@ -209,6 +277,9 @@ export function renderWeekView(grid, monthYear, habits) {
     const monday = new Date(now);
     monday.setDate(now.getDate() - daysToSubtract + weekOffset * 7);
 
+    currentMonth = monday.getMonth();
+    currentYear = monday.getFullYear();
+
     const sunday = new Date(monday);
     sunday.setDate(monday.getDate() + 6);
 
@@ -217,7 +288,12 @@ export function renderWeekView(grid, monthYear, habits) {
         `${monday.getDate()} ${monthNames[monday.getMonth()]} — ${sunday.getDate()} ${monthNames[sunday.getMonth()]} ${sunday.getFullYear()}`;
 
     const daysOfWeek = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-    let html = daysOfWeek.map(d => `<div class="day-name">${d}</div>`).join('');
+    daysOfWeek.forEach(dayName => {
+        const el = document.createElement('div');
+        el.className = 'day-name';
+        el.textContent = dayName;
+        grid.appendChild(el);
+    });
 
     const today = localDate();
 
@@ -225,10 +301,8 @@ export function renderWeekView(grid, monthYear, habits) {
         const date = new Date(monday);
         date.setDate(monday.getDate() + i);
 
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        const dateStr = `${year}-${month}-${day}`;
+        const dateStr = formatLocalDate(date);
+
 
         const isDone = habit.completed[dateStr] === true;
         const isToday = dateStr === today;
@@ -237,18 +311,17 @@ export function renderWeekView(grid, monthYear, habits) {
         if (isDone) classes += ' done';
         if (isToday) classes += ' today';
 
-        html += `<div class="${classes}" data-date="${dateStr}">${date.getDate()}</div>`;
-    }
+        const dayEl = createCalendarCell(date.getDate(), dateStr, classes);
 
-    grid.innerHTML = html;
+        makeKeyBoard(dayEl);
 
-    grid.querySelectorAll('.calendar-day').forEach(el => {
-        el.addEventListener('click', () => {
-            const date = el.dataset.date;
-            toggleHabit(habit.id, date);
+        dayEl.addEventListener('click', () => {
+            toggleHabit(habit.id, dateStr);
             renderAll();
         });
-    });
+
+        grid.appendChild(dayEl);
+    }
 }
 
 export function renderDayView(grid, monthYear, habits) {
@@ -257,55 +330,66 @@ export function renderDayView(grid, monthYear, habits) {
         return;
     }
 
-    let habit = habits[0];
-    if (selectedHabitId) {
-        const found = habits.find(h => h.id === selectedHabitId);
-        if (found) habit = found;
-    }
+    grid.innerHTML = '';
+
+    const habit = getCurrentHabit(habits);
 
     const now = new Date();
     now.setDate(now.getDate() + dayOffset);
+
+    currentMonth = now.getMonth();
+    currentYear = now.getFullYear();
+
     const today = localDate();
     const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
     if (dayOffset === 0) {
         monthYear.textContent = `Сегодня, ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
     } else {
         monthYear.textContent = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
     }
 
-
     const daysOfWeek = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
     const numDay = now.getDay();
     const dayIndex = numDay === 0 ? 6 : numDay - 1;
-    let html = `<div class="day-name">${daysOfWeek[dayIndex]}</div>`;
 
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const dateStr = `${year}-${month}-${day}`;
+    const dayNameEl = document.createElement('div');
+    dayNameEl.className = 'day-name';
+    dayNameEl.textContent = daysOfWeek[dayIndex];
+    grid.appendChild(dayNameEl);
+
+    const dateStr = formatLocalDate(now);
 
     const isDone = habit.completed[dateStr] === true;
     const isToday = dateStr === today;
 
-    let classes = 'calendar-day today';
+    let classes = 'calendar-day';
     if (isDone) classes += ' done';
+    if (isToday) classes += ' today';
 
-    html += `<div class="${classes}" data-date="${dateStr}">${now.getDate()}</div>`;
+    const dayEl = createCalendarCell(now.getDate(), dateStr, classes);
 
-    html += `
-        <div class="time">
-            <button data-time="9:00">9:00</button>
-            <button data-time="11:00">11:00</button>
-            <button data-time="13:00">13:00</button>
-            <button data-time="15:00">15:00</button>
-            <button data-time="17:00">17:00</button>
-            <button data-time="19:00">19:00</button>
-            <button data-time="21:00">21:00</button>
-            <button data-time="23:00">23:00</button>
-        </div>
-    `;
+    makeKeyBoard(dayEl);
 
-    grid.innerHTML = html;
+    dayEl.addEventListener('click', () => {
+        toggleHabit(habit.id, dateStr);
+        renderAll();
+    });
+
+    grid.appendChild(dayEl);
+
+    const timeContainer = document.createElement('div');
+    timeContainer.className = 'time';
+
+    const times = ['9:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00', '23:00'];
+    times.forEach(time => {
+        const btn = document.createElement('button');
+        btn.dataset.time = time;
+        btn.textContent = time;
+        timeContainer.appendChild(btn);
+    });
+
+    grid.appendChild(timeContainer);
 
     grid.querySelectorAll('.calendar-day').forEach(el => {
         el.addEventListener('click', () => {
@@ -321,11 +405,13 @@ export function renderDayView(grid, monthYear, habits) {
             timeButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
-            localStorage.setItem('selectedTime', btn.dataset.time);
+            const key = `selectedTime_${dateStr}_${habit.id}`;
+            localStorage.setItem(key, btn.dataset.time);
         });
     });
 
-    const savedTime = localStorage.getItem('selectedTime');
+    const key = `selectedTime_${dateStr}_${habit.id}`;
+    const savedTime = localStorage.getItem(key);
     if (savedTime) {
         timeButtons.forEach(btn => {
             if (btn.dataset.time === savedTime) {
@@ -341,6 +427,7 @@ export function renderCalendar() {
     const habits = getHabits();
 
     if (!grid) return;
+    grid.innerHTML = '';
 
     if (viewMode === 'week') {
         renderWeekView(grid, monthYear, habits);
@@ -361,21 +448,24 @@ export function renderCalendar() {
         return;
     }
 
-    let habit = habits[0];
-    if (selectedHabitId) {
-        const found = habits.find(h => h.id === selectedHabitId);
-        if (found) habit = found;
-    }
+    const habit = getCurrentHabit(habits);
 
     const daysOfWeek = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-    let html = daysOfWeek.map(d => `<div class="day-name">${d}</div>`).join('');
+    daysOfWeek.forEach(dayName => {
+        const el = document.createElement('div');
+        el.className = 'day-name';
+        el.textContent = dayName;
+        grid.appendChild(el);
+    });
 
     const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
     const firstDay = new Date(currentYear, currentMonth, 1).getDay();
     const startOffset = firstDay === 0 ? 6 : firstDay - 1;
 
     for (let i = 0; i < startOffset; i++) {
-        html += `<div class="calendar-day other-month"></div>`;
+        const el = document.createElement('div');
+        el.className = 'calendar-day other-month';
+        grid.appendChild(el);
     }
 
     const today = localDate();
@@ -389,18 +479,17 @@ export function renderCalendar() {
         if (isDone) classes += ' done';
         if (isToday) classes += ' today';
 
-        html += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
-    }
+        const dayEl = createCalendarCell(day, dateStr, classes);
 
-    grid.innerHTML = html;
+        makeKeyBoard(dayEl, `${day} ${monthNames[currentMonth]} ${currentYear}`);
 
-    grid.querySelectorAll('.calendar-day:not(.other-month)').forEach(el => {
-        el.addEventListener('click', () => {
-            const date = el.dataset.date;
-            toggleHabit(habit.id, date);
+        dayEl.addEventListener('click', () => {
+            toggleHabit(habit.id, dateStr);
             renderAll();
         });
-    });
+
+        grid.appendChild(dayEl);
+    }
 
 }
 
@@ -465,7 +554,7 @@ export function renderChart() {
     for (let i = 29; i >= 0; i--) {
         const date = new Date();
         date.setDate(date.getDate() - i);
-        const dateStr = date.toISOString().split('T')[0];
+        const dateStr = formatLocalDate(date);
         const label = `${date.getDate()}.${date.getMonth() + 1}`;
 
         let count = 0;
@@ -516,20 +605,47 @@ export function renderChart() {
     }
 }
 
+document.getElementById('mounth').classList.add('active');
+
 document.getElementById('mounth').addEventListener('click', () => {
     viewMode = 'month';
+    document.getElementById('days').classList.remove('active');
+    document.getElementById('days').setAttribute('aria-pressed', 'false');
+
+    document.getElementById('weeks').classList.remove('active');
+    document.getElementById('weeks').setAttribute('aria-pressed', 'false');
+
+    document.getElementById('mounth').classList.add('active');
+    document.getElementById('mounth').setAttribute('aria-pressed', 'true');
     renderCalendar();
 });
 
 document.getElementById('weeks').addEventListener('click', () => {
     viewMode = 'week';
+    document.getElementById('days').classList.remove('active');
+    document.getElementById('days').setAttribute('aria-pressed', 'false');
+
+    document.getElementById('weeks').classList.add('active');
+    document.getElementById('weeks').setAttribute('aria-pressed', 'true');
+
+    document.getElementById('mounth').classList.remove('active');
+    document.getElementById('mounth').setAttribute('aria-pressed', 'false');
     renderCalendar();
 });
 
 document.getElementById('days').addEventListener('click', () => {
     viewMode = 'day';
+    document.getElementById('days').classList.add('active');
+    document.getElementById('days').setAttribute('aria-pressed', 'true');
+
+    document.getElementById('weeks').classList.remove('active');
+    document.getElementById('weeks').setAttribute('aria-pressed', 'false');
+
+    document.getElementById('mounth').classList.remove('active');
+    document.getElementById('mounth').setAttribute('aria-pressed', 'false');
     renderCalendar();
 });
+
 
 export function renderAll() {
     renderHabits();

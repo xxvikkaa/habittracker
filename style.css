@@ -13,6 +13,11 @@ body {
     margin: 0 auto;
 }
 
+label[for="habitName"] {
+    margin-top: 13px;
+    color: black;
+}
+
 header {
     display: flex;
     align-items: center;
@@ -40,6 +45,11 @@ header button {
     font-size: 24px;
     cursor: pointer;
     transition: 0.2s;
+}
+
+.active {
+    background-color: #4CAF50;
+    color: white;
 }
 
 header button:hover {

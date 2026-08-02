@@ -13,13 +13,14 @@
         <h1>Отслеживание привычек</h1>
         <h2>Мои привычки</h2>
         <div class="header-btns">
-            <button id="themeBtn">🌙</button>
-            <button id="addBtn">+</button>
+            <button id="themeBtn" aria-label="Переключить тему">🌙</button>
+            <button id="addBtn" aria-label="Добавить привычку">+</button>
         </div>
     </header>
 
     <div id="addForm" class="hidden">
-        <input type="text" id="habitName" placeholder="Название привычки..." maxlength="30">
+        <label for="habitName">Название привычки</label>
+        <input type="text" id="habitName" placeholder="Введите название привычки..." maxlength="30">
 
         <div id="iconsContainer"></div>
 
@@ -47,9 +48,9 @@
             <h3>Календарь</h3>
             <div id="calendarHeader">
                 <div class="period">
-                    <button id="mounth">Месяцы</button>
-                    <button id="weeks">Недели</button>
-                    <button id="days">Дни</button>
+                    <button id="mounth" aria-Label ="Показать по месяцам" >Месяцы</button>
+                    <button id="weeks" aria-Label = "Показать по неделям">Недели</button>
+                    <button id="days" aria-Label = "Показать по дням">Дни</button>
                 </div>
                 <button id="prevMonth" aria-label="Предыдущий месяц">◀</button>
                 <span id="monthYear"></span>
